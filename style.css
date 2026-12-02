@@ -1,0 +1,260 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --background: #08090c;
+    --panel: #101217;
+    --border: rgba(255,255,255,0.07);
+    --blue: #438dff;
+    --cyan: #54d9ff;
+    --text: #f3f4f6;
+    --muted: #656b78;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+button {
+    font: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+.app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    padding: 28px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    animation: appear .7s ease both;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px;
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: 3px;
+}
+
+.logo span { color: var(--blue); }
+
+.pause-button {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: .25s ease;
+}
+
+.pause-button:hover { background: #191e29; }
+.pause-button span {
+    width: 3px;
+    height: 13px;
+    border-radius: 3px;
+    background: #aab3c2;
+}
+
+/* STATS */
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 10px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.stat-right { align-items: flex-end; }
+.stat-protection { align-items: center; }
+
+.stat-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 2px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    transition: color .2s ease;
+}
+
+.lives {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.life {
+    width: 9px;
+    height: 9px;
+    display: block;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px rgba(84,217,255,.65);
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .3s ease, transform .3s ease, background .3s ease, box-shadow .3s ease;
+}
+
+.life.lost {
+    opacity: .16;
+    transform: scale(.65);
+    background: #626b79;
+    box-shadow: none;
+}
+
+.lives.hit { animation: livesHit .35s ease; }
+@keyframes livesHit {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+/* GAME */
+.game-container {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+    background: #0e1117;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 60px rgba(0,0,0,.25);
+    transform: scale(1);
+    transform-origin: center;
+    transition: border-color .5s ease, box-shadow .5s ease;
+}
+
+.game-container.expanding { animation: platformExpand .8s cubic-bezier(.2,.8,.2,1); }
+
+@keyframes platformExpand {
+    0% { transform: scale(.96); border-color: rgba(67,141,255,.05); box-shadow: 0 0 0 rgba(67,141,255,0); }
+    45% { transform: scale(1.035); border-color: rgba(67,141,255,.55); box-shadow: 0 0 35px rgba(67,141,255,.16); }
+    100% { transform: scale(1); border-color: rgba(255,255,255,.07); box-shadow: 0 15px 60px rgba(0,0,0,.25); }
+}
+
+canvas { width: 100%; height: 100%; display: block; }
+
+/* OVERLAY */
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(8,9,12,.76);
+    backdrop-filter: blur(12px);
+    opacity: 1;
+    transition: opacity .35s ease;
+    z-index: 2;
+}
+
+.overlay.hidden { opacity: 0; pointer-events: none; }
+.overlay-content { text-align: center; padding: 25px; animation: appear .5s ease both; }
+.overlay-title { font-size: 35px; font-weight: 750; letter-spacing: 6px; margin-bottom: 12px; }
+.overlay-subtitle { max-width: 230px; margin: 0 auto 28px; color: #858c99; font-size: 12px; line-height: 1.6; }
+
+.play-button {
+    padding: 15px 32px;
+    color: white;
+    background: var(--blue);
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: 0 5px 25px rgba(67,141,255,.2);
+    transition: transform .2s ease, background .2s ease;
+}
+
+.play-button:active { transform: scale(.96); background: #3079ec; }
+
+/* CONTROLS */
+.controls { margin-top: 30px; display: flex; flex-direction: column; align-items: center; }
+.control-hint { color: var(--muted); font-size: 9px; letter-spacing: 2px; font-weight: 650; margin-bottom: 17px; }
+
+.dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 7px;
+    grid-template-areas: ". up ." "left down right";
+}
+
+.direction {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: #c4cbd7;
+    border-radius: 13px;
+    font-size: 20px;
+    transition: background .15s, transform .15s;
+}
+
+.direction:active { background: #1c2b43; color: var(--blue); transform: scale(.93); }
+.up { grid-area: up; }
+.left { grid-area: left; }
+.down { grid-area: down; }
+.right { grid-area: right; }
+
+/* FOOTER */
+.footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 35px;
+    color: #454b56;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+@media (max-height: 700px) {
+    .app { padding-top: 16px; }
+    .header { margin-bottom: 24px; }
+    .controls { margin-top: 18px; }
+    .footer { padding-top: 20px; }
+}
+
+@media (max-width: 360px) {
+    .app { padding-left: 16px; padding-right: 16px; }
+    .stat-value { font-size: 24px; }
+    .stats { gap: 5px; }
+    .stat-label { font-size: 9px; letter-spacing: 1.5px; }
+}
